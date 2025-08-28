@@ -6,6 +6,7 @@
 
 mod end_screen;
 mod game;
+mod message;
 mod pause_screen;
 
 use core::borrow::{Borrow, BorrowMut};
@@ -23,6 +24,7 @@ use end_screen::EndScreen;
 use fugit::RateExtU32;
 use game::Game;
 use heapless::spsc::Queue;
+use message::Message;
 use panic_probe as _;
 
 use pause_screen::PauseScreen;
@@ -154,6 +156,7 @@ fn main() -> ! {
     let mut game = Game::new();
     let pause_screen = PauseScreen::new();
     let end_screen = EndScreen::new();
+    let mut message = Message::new();
 
     let (_, mut rx) = unsafe { INPUT_Q.split() };
 
@@ -206,8 +209,13 @@ fn main() -> ! {
             if game_result {
                 game_run_state = GameRunState::GameOver;
             }
+
+            // Update message display state
+            message.tick(frame_count, rando, random_bool, booped);
+
             // Draw
             display.clear_buffer();
+            message.draw_on_display(&mut display);
             game.draw_on_display(&mut display);
             display.flush().unwrap();
 
@@ -233,7 +241,7 @@ fn main() -> ! {
     }
 }
 
-// This interrupt is called from core1, handles inputs, sends to queue.
+// This interrupt is called from core0, handles inputs, sends to queue.
 #[interrupt]
 fn IO_IRQ_BANK0() {
     static mut INPUTS: Option<InterruptInputButtons> = None;

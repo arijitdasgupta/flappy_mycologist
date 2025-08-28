@@ -24,9 +24,10 @@ const PLAYER_RADIUS: i32 = 5;
 const PLAYER_LEFT_PADDING: i32 = 15;
 
 // GRAVITY BRUH!
+// Changing these paremeters might have "interesting" consequences.
 const G: i32 = 1;
 const BLOCK_WIDTH: u32 = 20;
-const N_BLOCKS: i32 = 8;
+const N_BLOCKS: i32 = 24; // Can be changed without worry
 const DEFAULT_BLOCK_HEIGHT: u32 = 20;
 const BLOCK_OFFSET_VELOCITY: i32 = -1;
 
@@ -41,7 +42,7 @@ pub struct Game<'a> {
 
     // Blocks
     block_offset: i32,
-    blocks: Vec<(u32, bool), 8>,
+    blocks: Vec<(u32, bool), 24>,
 
     // Game over
     // Once this is set, no further tick will be registered
@@ -57,7 +58,7 @@ pub struct Game<'a> {
 
 impl Game<'_> {
     pub fn new() -> Self {
-        let mut block_heights: Vec<(u32, bool), 8> = Vec::new();
+        let mut block_heights: Vec<(u32, bool), 24> = Vec::new();
         for _ in 0..N_BLOCKS {
             let _ = block_heights.push((DEFAULT_BLOCK_HEIGHT, false));
         }
